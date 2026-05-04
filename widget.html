@@ -1,0 +1,468 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============ THEME TOKENS — TUNAELLI ============ */
+  :root {
+    --charcoal-900: #1a1614;       /* warm near-black, like header */
+    --charcoal-800: #2a2320;
+    --charcoal-700: #3a322d;
+    --terracotta:   #b85d3a;       /* warm leather accent */
+    --terracotta-soft: #c97a55;
+    --bronze:       #a67c3f;       /* secondary heritage tone */
+    --whatsapp:     #4a8b5a;       /* muted, sage-green to fit palette */
+    --ink:          #1a1614;
+    --cream:        #f7f3ec;       /* button bg */
+    --cream-hi:     #fdfaf3;
+    --paper-line:   #e8e1d3;       /* hairline */
+    --shadow-card:  0 8px 18px -8px rgba(26, 22, 20, 0.18),
+                    0 2px 4px -2px rgba(26, 22, 20, 0.06);
+    --shadow-hover: 0 14px 26px -10px rgba(26, 22, 20, 0.22),
+                    0 4px 8px -3px rgba(26, 22, 20, 0.08);
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  /* ============ DEMO PAGE BACKDROP (only for preview) ============ */
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Jost', system-ui, sans-serif;
+    background: #faf7f1;
+    min-height: 100vh;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page-title {
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Jost', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #8a7d6e;
+  }
+
+  /* ============ WIDGET CONTAINER ============ */
+  .ch-widget {
+    --w: 540px;
+    --h: 200px;
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: var(--w);
+    height: var(--h);
+    font-family: 'Jost', sans-serif;
+    user-select: none;
+    z-index: 9999;
+    pointer-events: none;
+  }
+
+  /* ============ CENTRAL TRIGGER ============ */
+  .ch-center {
+    position: absolute;
+    top: 50%;
+    right: 38px;
+    transform: translateY(-50%);
+    width: 188px;
+    height: 188px;
+    display: grid;
+    place-items: center;
+    z-index: 3;
+    pointer-events: auto;
+  }
+
+  /* single subtle ring — only when closed */
+  .ch-ring {
+    position: absolute;
+    width: 162px;
+    height: 162px;
+    border-radius: 50%;
+    border: 1px solid rgba(184, 93, 58, 0.35);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ch-widget:not(.is-open) .ch-ring {
+    animation: ringPulse 3s ease-out infinite;
+  }
+  @keyframes ringPulse {
+    0%   { transform: scale(0.94); opacity: 0.55; }
+    100% { transform: scale(1.16); opacity: 0; }
+  }
+
+  .ch-trigger {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    border: 1px solid rgba(255, 243, 220, 0.08);
+    padding: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 28%, #3a322d 0%, var(--charcoal-800) 55%, var(--charcoal-900) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 243, 220, 0.06),
+      0 6px 18px -4px rgba(0,0,0,0.45);
+    color: var(--cream);
+    cursor: pointer;
+    place-items: center;
+    transition: transform .35s var(--ease), box-shadow .35s ease;
+  }
+  .ch-trigger:hover {
+    transform: scale(1.025);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 243, 220, 0.08),
+      0 10px 24px -6px rgba(0,0,0,0.5);
+  }
+  .ch-trigger:active { transform: scale(0.99); }
+  .ch-trigger:focus-visible {
+    outline: 1px solid var(--terracotta);
+    outline-offset: 6px;
+  }
+
+  .ch-trigger .icon-wrap {
+    position: relative;
+    width: 44px; height: 44px;
+    margin-bottom: 10px;
+  }
+  .ch-trigger .ic-headset { transition: opacity .25s ease, transform .35s var(--ease); }
+  .ch-trigger .ic-close   {
+    position: absolute; inset: 0;
+    opacity: 0;
+    transform: rotate(-45deg);
+    transition: opacity .25s ease, transform .35s var(--ease);
+  }
+  .ch-widget.is-open .ch-trigger .ic-headset {
+    opacity: 0;
+    transform: rotate(45deg);
+  }
+  .ch-widget.is-open .ch-trigger .ic-close {
+    opacity: 1;
+    transform: rotate(0);
+  }
+
+  .ch-trigger svg {
+    width: 100%; height: 100%;
+    color: var(--terracotta-soft);
+    stroke-width: 1.25;
+  }
+
+  /* notification dot — small, refined */
+  .ch-notif {
+    position: absolute;
+    top: 0; right: -2px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    box-shadow: 0 0 0 2.5px var(--charcoal-800);
+    transition: opacity .25s ease;
+  }
+  .ch-widget.is-open .ch-notif { opacity: 0; }
+
+  /* serif display label */
+  .ch-trigger .label {
+    font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-align: center;
+    font-style: italic;
+  }
+  .ch-trigger .divider {
+    display: block;
+    width: 18px;
+    height: 1px;
+    background: rgba(255, 243, 220, 0.30);
+    margin: 6px auto;
+  }
+  .ch-trigger .label small {
+    display: block;
+    font-family: 'Jost', sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 9.5px;
+    color: rgba(255, 243, 220, 0.55);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ============ ACTION BUTTONS ============ */
+  .ch-actions {
+    position: absolute;
+    left: 19%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .ch-btn {
+    --bg: var(--cream);
+    --fg: var(--ink);
+    --accent: var(--terracotta);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 56px 14px 22px;
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--paper-line);
+    border-radius: 10px;
+    font-family: 'Jost', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+
+    /* CLOSED state */
+    opacity: 0;
+    transform: translateX(-14px);
+    pointer-events: none;
+    transition:
+      opacity .35s var(--ease),
+      transform .35s var(--ease),
+      box-shadow .25s ease,
+      background-color .25s ease;
+  }
+
+  /* OPEN state — staggered */
+  .ch-widget.is-open .ch-actions { pointer-events: auto; }
+  .ch-widget.is-open .ch-btn {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .ch-widget.is-open .ch-btn:nth-child(1) { transition-delay: 0.05s; }
+  .ch-widget.is-open .ch-btn:nth-child(2) { transition-delay: 0.12s; }
+  .ch-widget.is-open .ch-btn:nth-child(3) { transition-delay: 0.19s; }
+
+  /* closing — reverse stagger */
+  .ch-widget:not(.is-open) .ch-btn:nth-child(1) { transition-delay: 0.18s; }
+  .ch-widget:not(.is-open) .ch-btn:nth-child(2) { transition-delay: 0.12s; }
+  .ch-widget:not(.is-open) .ch-btn:nth-child(3) { transition-delay: 0.06s; }
+
+  .ch-btn:hover {
+    transform: translateX(4px);
+    background: var(--cream-hi);
+    box-shadow: var(--shadow-hover);
+  }
+  .ch-btn:active { transform: translateX(4px) scale(0.99); }
+  .ch-btn:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .ch-btn .icon-bubble {
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--cream-hi);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 10px -3px rgba(184, 93, 58, 0.4);
+    transition: transform .25s var(--ease);
+  }
+  .ch-btn:hover .icon-bubble {
+    transform: translateY(-50%) scale(1.06);
+  }
+  .ch-btn .icon-bubble svg {
+    width: 17px; height: 17px;
+    stroke-width: 1.6;
+  }
+
+  /* per-button accents — all in heritage palette */
+  .ch-btn.is-bronze   { --accent: var(--bronze); }
+  .ch-btn.is-bronze   .icon-bubble { box-shadow: 0 4px 10px -3px rgba(166, 124, 63, 0.4); }
+  .ch-btn.is-whatsapp { --accent: var(--whatsapp); }
+  .ch-btn.is-whatsapp .icon-bubble { box-shadow: 0 4px 10px -3px rgba(74, 139, 90, 0.4); }
+  .ch-btn.is-charcoal { --accent: var(--charcoal-800); }
+  .ch-btn.is-charcoal .icon-bubble { box-shadow: 0 4px 10px -3px rgba(26, 22, 20, 0.4); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 600px) {
+    .ch-widget {
+      --w: auto;
+      --h: auto;
+      width: auto;
+      height: auto;
+      bottom: 18px;
+      right: 18px;
+    }
+    .ch-center {
+      position: relative;
+      top: auto;
+      right: auto;
+      transform: none;
+      margin-left: auto;
+      width: 160px;
+      height: 160px;
+    }
+    .ch-trigger { width: 144px; height: 144px; }
+    .ch-trigger .icon-wrap { width: 40px; height: 40px; margin-bottom: 9px; }
+    .ch-trigger .label { font-size: 21px; }
+    .ch-trigger .divider { width: 18px; margin: 6px auto; }
+    .ch-trigger .label small { font-size: 9px; letter-spacing: 0.22em; }
+    .ch-ring { width: 152px; height: 152px; }
+
+    .ch-actions {
+      position: absolute;
+      left: auto;
+      top: auto;
+      bottom: calc(100% - 8px);
+      right: 18px;
+      transform: none;
+      align-items: flex-end;
+      gap: 11px;
+    }
+    .ch-btn {
+      font-size: 14px;
+      padding: 13px 52px 13px 18px;
+      transform: translateY(10px);
+    }
+    .ch-widget.is-open .ch-btn { transform: translateY(0); }
+    .ch-btn:hover { transform: translateY(-2px); }
+    .ch-btn:active { transform: translateY(0) scale(0.99); }
+    .ch-btn .icon-bubble { width: 34px; height: 34px; right: -10px; }
+    .ch-btn .icon-bubble svg { width: 16px; height: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+
+<div class="page-title">Tunaelli · Müşteri Hizmetleri</div>
+
+<!-- ============ WIDGET ============ -->
+<div class="ch-widget" id="chWidget" role="region" aria-label="Müşteri Hizmetleri">
+
+  <!-- Central trigger button -->
+  <div class="ch-center">
+    <span class="ch-ring" aria-hidden="true"></span>
+    <button
+      class="ch-trigger"
+      id="chTrigger"
+      type="button"
+      aria-expanded="false"
+      aria-controls="chActions"
+      aria-label="Müşteri Hizmetleri menüsünü aç">
+      <div class="icon-wrap">
+        <span class="ch-notif" aria-hidden="true"></span>
+        <!-- Headset (closed) — refined thin stroke -->
+        <svg class="ic-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 14v-2a9 9 0 0 1 18 0v2"/>
+          <path d="M21 14v3a3 3 0 0 1-3 3h-1v-7h1a3 3 0 0 1 3 1z"/>
+          <path d="M3 14v3a3 3 0 0 0 3 3h1v-7H6a3 3 0 0 0-3 1z"/>
+          <path d="M17 20a5 5 0 0 1-5 3"/>
+        </svg>
+        <!-- Close (open) -->
+        <svg class="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </div>
+      <div class="label">
+        Müşteri
+        <span class="divider" aria-hidden="true"></span>
+        <small>Hizmetleri</small>
+      </div>
+    </button>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="ch-actions" id="chActions">
+    <button class="ch-btn" data-action="call">
+      <span>Bizi ara</span>
+      <span class="icon-bubble" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </span>
+    </button>
+
+    <button class="ch-btn is-whatsapp" data-action="whatsapp">
+      <span>Whatsapp'tan Sor</span>
+      <span class="icon-bubble" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.6 6.3A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.88 11.9L4 20l4.2-1.1a7.94 7.94 0 0 0 3.84.98h.01a7.94 7.94 0 0 0 5.55-13.58zM12.05 18.5h-.01a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.49.65.66-2.43-.16-.25a6.6 6.6 0 1 1 12.25-3.5 6.6 6.6 0 0 1-6.65 6.59zm3.62-4.94c-.2-.1-1.17-.58-1.35-.64-.18-.07-.31-.1-.45.1s-.51.64-.62.77c-.11.13-.23.15-.43.05a5.4 5.4 0 0 1-1.6-.99 5.97 5.97 0 0 1-1.1-1.37c-.12-.2-.01-.31.09-.41.09-.09.2-.23.3-.35.1-.12.13-.2.2-.33.07-.13.03-.25-.02-.35-.05-.1-.45-1.08-.62-1.48-.16-.39-.33-.34-.45-.34-.12 0-.25-.02-.39-.02a.74.74 0 0 0-.54.25 2.25 2.25 0 0 0-.7 1.67 3.9 3.9 0 0 0 .82 2.07 8.94 8.94 0 0 0 3.42 3.02c.48.21.85.33 1.14.42.48.15.91.13 1.26.08.38-.06 1.17-.48 1.34-.94.16-.46.16-.86.11-.94-.05-.08-.18-.13-.38-.23z"/>
+        </svg>
+      </span>
+    </button>
+
+    <button class="ch-btn is-bronze" data-action="stores">
+      <span>Mağazalarımız</span>
+      <span class="icon-bubble" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s7-4.35 7-10a7 7 0 0 0-14 0c0 5.65 7 10 7 10z"/>
+          <circle cx="12" cy="11" r="2.5"/>
+        </svg>
+      </span>
+    </button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const widget  = document.getElementById('chWidget');
+  const trigger = document.getElementById('chTrigger');
+  const buttons = widget.querySelectorAll('.ch-btn');
+
+  function setOpen(open) {
+    widget.classList.toggle('is-open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    trigger.setAttribute(
+      'aria-label',
+      open ? 'Müşteri Hizmetleri menüsünü kapat' : 'Müşteri Hizmetleri menüsünü aç'
+    );
+  }
+
+  // Toggle on click
+  trigger.addEventListener('click', () => {
+    setOpen(!widget.classList.contains('is-open'));
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && widget.classList.contains('is-open')) {
+      setOpen(false);
+      trigger.focus();
+    }
+  });
+
+  // Action handlers — replace these with your own routing
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      switch (action) {
+        case 'call':
+          // window.location.href = 'tel:+908501234567';
+          break;
+        case 'whatsapp':
+          // window.open('https://wa.me/908501234567', '_blank');
+          break;
+        case 'stores':
+          // window.location.href = '/magazalarimiz';
+          break;
+      }
+    });
+  });
+})();
+</script>
